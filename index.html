@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Memory Calendar</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+    
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      image-rendering: pixelated;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: #050d2e;
+    }
+
+    .pixel-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      background: #0a1e4a;
+    }
+
+    .sky {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, #050d2e 0%, #0a1e4a 30%, #0d2a5e 55%, #0e3070 65%, #0a2255 75%, #08183d 100%);
+    }
+
+    .stars {
+      position: absolute;
+      inset: 0;
+    }
+
+    .star {
+      position: absolute;
+      background: #c8e4ff;
+      animation: twinkle ease-in-out infinite;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.9; transform: scale(1); }
+      50% { opacity: 0.2; transform: scale(0.5); }
+    }
+
+    .moon {
+      position: absolute;
+      top: 10%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 44px;
+      height: 44px;
+      background: #c8e0ff;
+      box-shadow: 0 0 0 4px #a8c8f0, 0 0 0 8px rgba(168,200,240,0.3), 0 0 40px 20px rgba(168,200,240,0.15);
+      animation: moonGlow 4s ease-in-out infinite;
+    }
+
+    @keyframes moonGlow {
+      0%, 100% {
+        box-shadow: 0 0 0 4px #a8c8f0, 0 0 0 8px rgba(168,200,240,0.3), 0 0 40px 20px rgba(168,200,240,0.15);
+      }
+      50% {
+        box-shadow: 0 0 0 4px #b8d4f8, 0 0 0 8px rgba(168,200,240,0.5), 0 0 60px 30px rgba(168,200,240,0.25);
+      }
+    }
+
+    .moon-sm {
+      position: absolute;
+      background: #a8c8f0;
+      box-shadow: 0 0 8px 4px rgba(168,200,240,0.25);
+    }
+
+    .mountains {
+      position: absolute;
+      bottom: 28%;
+      width: 100%;
+      height: 35%;
+    }
+
+    .mt-svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .city {
+      position: absolute;
+      bottom: 27%;
+      width: 100%;
+      height: 22%;
+    }
+
+    .city-svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .water {
+      position: absolute;
+      bottom: 0;
+      width: 100%;
+      height: 28%;
+      background: linear-gradient(180deg, #071535 0%, #0a1e42 40%, #0d2455 100%);
+      overflow: hidden;
+    }
+
+    .shimmer {
+      position: absolute;
+      height: 2px;
+      background: rgba(180, 210, 255, 0.18);
+      animation: shimmerAnim linear infinite;
+    }
+
+    @keyframes shimmerAnim {
+      0% { transform: scaleX(1); opacity: 0.18; }
+      50% { transform: scaleX(0.4); opacity: 0.08; }
+      100% { transform: scaleX(1); opacity: 0.18; }
+    }
+
+    .city-reflection {
+      position: absolute;
+      top: 0;
+      width: 100%;
+      height: 65%;
+      opacity: 0.35;
+      transform: scaleY(-1);
+    }
+
+    .trees {
+      position: absolute;
+      bottom: 20%;
+      width: 100%;
+      height: 55%;
+      pointer-events: none;
+    }
+
+    .ground {
+      position: absolute;
+      bottom: 20%;
+      width: 100%;
+      height: 8%;
+      background: linear-gradient(180deg, #061228 0%, #030a18 100%);
+    }
+
+    .pixel-dust {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .dust {
+      position: absolute;
+      width: 2px;
+      height: 2px;
+      background: #6ab0ff;
+      opacity: 0;
+      animation: dustFloat linear infinite;
+    }
+
+    @keyframes dustFloat {
+      0% { opacity: 0; transform: translateY(0); }
+      10% { opacity: 0.6; }
+      90% { opacity: 0.3; }
+      100% { opacity: 0; transform: translateY(-120px); }
+    }
+
+    @keyframes snowFall {
+      0% { transform: translateY(-10px) translateX(0); }
+      100% { transform: translateY(100vh) translateX(25px); }
+    }
+
+    .os {
+      font-family: 'Press Start 2P', monospace;
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      padding: 20px 12px 40px;
+    }
+
+    .hearts-bg {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .fh {
+      position: absolute;
+      animation: bob ease-in-out infinite;
+    }
+
+    @keyframes bob {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-7px) scale(1.08); }
+    }
+
+    .scanline {
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(to bottom, transparent 0, transparent 3px, rgba(0,0,0,0.045) 3px, rgba(0,0,0,0.045) 4px);
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .glow-border {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      box-shadow: inset 0 0 60px rgba(0,80,200,0.15);
+    }
+
+    .main-area {
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      z-index: 2;
+      width: 100%;
+      max-width: 580px;
+      margin-top: 10px;
+    }
+
+    .center-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .title {
+      font-size: 11px;
+      color: #ff99cc;
+      letter-spacing: 2px;
+      text-align: center;
+      line-height: 2.3;
+      text-shadow: 0 0 12px rgba(255,100,180,0.7);
+    }
+
+    .nav-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .nav-btn {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 9px;
+      background: transparent;
+      border: 2px solid #2a4a8a;
+      color: #66aaff;
+      cursor: pointer;
+      padding: 7px 12px;
+      border-radius: 6px;
+      transition: all 0.1s;
+    }
+
+    .nav-btn:hover {
+      border-color: #55aaff;
+      color: #aaddff;
+    }
+
+    .nav-btn:active {
+      transform: scale(0.93);
+    }
+
+    .year-label {
+      font-size: 13px;
+      color: #ff77cc;
+      min-width: 70px;
+      text-align: center;
+      letter-spacing: 2px;
+      text-shadow: 0 0 8px rgba(255,80,180,0.6);
+    }
+
+    .calendar {
+      width: 100%;
+      background: rgba(8, 16, 38, 0.82);
+      border: 2px solid #1a3a7a;
+      border-radius: 14px;
+      padding: 12px 8px;
+      box-shadow: 0 0 28px rgba(0,80,220,0.25), 0 0 3px rgba(0,150,255,0.35);
+      backdrop-filter: blur(8px);
+    }
+
+    .month-headers {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      margin-bottom: 8px;
+    }
+
+    .mh {
+      font-size: 8px;
+      color: #336688;
+      text-align: center;
+      padding: 4px 0;
+      letter-spacing: 0.5px;
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 5px;
+    }
+
+    .month-cell {
+      min-height: 52px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #1a2a44;
+      cursor: default;
+      gap: 3px;
+      border-radius: 8px;
+      transition: transform 0.1s;
+      background: rgba(8, 16, 38, 0.7);
+    }
+
+    .month-cell.has-mem {
+      cursor: pointer;
+      border-color: #ff44aa;
+      background: #1a0020;
+      animation: glow-pulse 1.8s ease-in-out infinite;
+    }
+
+    .month-cell.has-multi {
+      cursor: pointer;
+      border-color: #cc44ff;
+      background: #1a0028;
+      animation: glow-pulse-multi 1.4s ease-in-out infinite;
+    }
+
+    @keyframes glow-pulse {
+      0%, 100% { box-shadow: 0 0 5px 1px rgba(255,60,180,0.4); }
+      50% { box-shadow: 0 0 14px 4px rgba(255,60,180,0.9); }
+    }
+
+    @keyframes glow-pulse-multi {
+      0%, 100% { box-shadow: 0 0 5px 2px rgba(180,80,255,0.5); }
+      50% { box-shadow: 0 0 16px 5px rgba(220,100,255,0.95); }
+    }
+
+    .month-cell.has-mem:hover, .month-cell.has-multi:hover {
+      transform: scale(1.08);
+    }
+
+    .month-cell.has-mem:active, .month-cell.has-multi:active {
+      transform: scale(0.93);
+    }
+
+    .hdot {
+      font-size: 14px;
+      line-height: 1;
+      animation: pump 0.9s ease-in-out infinite;
+    }
+
+    @keyframes pump {
+      0%, 100% { transform: scale(1); }
+      40% { transform: scale(1.35); }
+      60% { transform: scale(0.88); }
+    }
+
+    .multi-dots {
+      display: flex;
+      gap: 2px;
+      justify-content: center;
+    }
+
+    .multi-dot {
+      font-size: 10px;
+      line-height: 1;
+      animation: pump 0.9s ease-in-out infinite;
+    }
+
+    .multi-dot:nth-child(2) {
+      animation-delay: 0.3s;
+    }
+
+    .month-name {
+      font-size: 7px;
+      color: #446688;
+      letter-spacing: 0.5px;
+    }
+
+    .month-cell.has-mem .month-name { color: #ff88cc; }
+    .month-cell.has-multi .month-name { color: #cc88ff; }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(2,6,18,0.9);
+      z-index: 20;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .overlay.open {
+      display: flex;
+    }
+
+    .window {
+      width: 100%;
+      max-width: 400px;
+      background: #08111e;
+      border: 3px solid #ff88cc;
+      border-radius: 10px;
+      box-shadow: 0 0 24px rgba(255,100,200,0.35), 6px 6px 0 #000a1a;
+      display: flex;
+      flex-direction: column;
+      max-height: 90vh;
+      overflow: hidden;
+    }
+
+    .win-header {
+      background: linear-gradient(90deg,#ff44aa,#cc44ff);
+      padding: 10px 12px;
+      border-radius: 8px 8px 0 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .win-title {
+      font-size: 6.5px;
+      font-weight: bold;
+      color: #fff;
+      letter-spacing: 1px;
+      text-shadow: 0 0 8px rgba(255,255,255,0.5);
+    }
+
+    .win-close {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 8px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #fff;
+      font-weight: bold;
+      padding: 4px 6px;
+    }
+
+    .win-body {
+      padding: 16px 16px 22px;
+      overflow-y: auto;
+    }
+
+    .mem-date {
+      font-size: 5.5px;
+      color: #6688cc;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+      text-shadow: 0 0 6px rgba(80,120,255,0.5);
+    }
+
+    .mem-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .mem-nav-btn {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 6px;
+      background: transparent;
+      border: 1px solid #3a2a5a;
+      color: #aa88cc;
+      cursor: pointer;
+      padding: 5px 8px;
+      border-radius: 4px;
+    }
+
+    .mem-nav-btn:hover { border-color: #cc88ff; color: #ddaaff; }
+    .mem-nav-btn:disabled { opacity: 0.2; cursor: default; }
+
+    .mem-counter {
+      font-size: 5px;
+      color: #664466;
+    }
+
+    .mem-text {
+      font-size: 10px;
+      line-height: 2.2;
+      color: #f0e8f0;
+      white-space: pre-wrap;
+      font-family: 'Courier New', monospace;
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 7px;
+      height: 11px;
+      background: #ff88cc;
+      vertical-align: middle;
+      animation: bl 0.75s step-end infinite;
+      box-shadow: 0 0 5px #ff44cc;
+    }
+
+    @keyframes bl { 50% { opacity: 0; } }
+
+    @media(max-width: 600px) {
+      .title { font-size: 10px; }
+      .cal-grid { grid-template-columns: repeat(4, 1fr); }
+      .month-headers { grid-template-columns: repeat(4, 1fr); }
+      .month-cell { min-height: 52px; }
+      .mem-text { font-size: 9px; }
+    }
+
+    @media(max-width: 380px) {
+      .cal-grid { grid-template-columns: repeat(3, 1fr); }
+      .month-headers { grid-template-columns: repeat(3, 1fr); }
+    }
+  </style>
+</head>
+<body>
+<div class="os" id="os">
+  <div class="pixel-bg">
+    <div class="sky"></div>
+    <div class="stars" id="starsLayer"></div>
+    <div class="moon">
+      <div class="moon-sm" style="width:14px;height:14px;top:-20px;left:30px;"></div>
+      <div class="moon-sm" style="width:10px;height:10px;top:-10px;left:52px;"></div>
+      <div class="moon-sm" style="width:8px;height:8px;top:-26px;left:56px;"></div>
+    </div>
+    <div class="mountains">
+      <svg class="mt-svg" viewBox="0 0 1440 300" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="0,300 0,180 20,180 20,160 40,160 40,140 60,140 60,120 80,120 80,100 100,100 100,80 120,80 120,60 140,60 140,80 160,80 160,100 180,100 180,120 200,120 200,140 240,140 240,120 260,120 260,100 280,100 280,80 300,80 300,60 320,60 320,40 340,40 340,20 360,20 360,40 380,40 380,60 400,60 400,80 420,80 420,100 440,100 440,120 480,120 480,100 500,100 500,80 520,80 520,60 540,60 540,40 560,40 560,60 580,60 580,80 600,80 600,100 620,100 620,120 660,120 660,100 680,100 680,80 700,80 700,60 720,60 720,40 740,40 740,20 760,20 760,0 780,0 780,20 800,20 800,40 820,40 820,60 840,60 840,80 860,80 860,100 900,100 900,80 920,80 920,60 940,60 940,40 960,40 960,60 980,60 980,80 1000,80 1000,100 1020,100 1020,120 1060,120 1060,100 1080,100 1080,80 1100,80 1100,60 1120,60 1120,40 1140,40 1140,60 1160,60 1160,80 1180,80 1180,100 1200,100 1200,120 1240,120 1240,100 1260,100 1260,80 1280,80 1280,60 1300,60 1300,80 1320,80 1320,100 1360,100 1360,120 1380,120 1380,140 1400,140 1400,160 1420,160 1420,180 1440,180 1440,300" fill="#071a3e"></polygon>
+        <rect x="336" y="20" width="28" height="6" fill="#a8c8f0" opacity="0.7"></rect><rect x="344" y="14" width="12" height="6" fill="#c8e0ff" opacity="0.7"></rect>
+        <rect x="756" y="0" width="28" height="8" fill="#a8c8f0" opacity="0.7"></rect><rect x="764" y="-6" width="12" height="6" fill="#c8e0ff" opacity="0.7"></rect>
+        <rect x="1116" y="40" width="28" height="6" fill="#a8c8f0" opacity="0.6"></rect><rect x="1124" y="34" width="12" height="6" fill="#c8e0ff" opacity="0.6"></rect>
+      </svg>
+    </div>
+    <div class="ground"></div>
+    <div class="city">
+      <svg class="city-svg" viewBox="0 0 1440 200" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="80" y="60" width="28" height="140" fill="#06122a"></rect><rect x="86" y="68" width="6" height="8" fill="#ff88bb" opacity="0.9"></rect><rect x="96" y="68" width="6" height="8" fill="#88ddff" opacity="0.8"></rect><rect x="86" y="82" width="6" height="8" fill="#88ffaa" opacity="0.7"></rect><rect x="96" y="96" width="6" height="8" fill="#ffcc55" opacity="0.8"></rect><rect x="86" y="110" width="6" height="8" fill="#ff88bb" opacity="0.6"></rect><rect x="96" y="124" width="6" height="8" fill="#88ddff" opacity="0.7"></rect>
+        <rect x="114" y="90" width="22" height="110" fill="#071526"></rect><rect x="118" y="98" width="5" height="6" fill="#88ddff" opacity="0.8"></rect><rect x="127" y="98" width="5" height="6" fill="#ff88bb" opacity="0.7"></rect>
+        <rect x="142" y="50" width="18" height="150" fill="#06122a"></rect><rect x="146" y="58" width="4" height="5" fill="#ffcc55" opacity="0.9"></rect><rect x="153" y="58" width="4" height="5" fill="#88ddff" opacity="0.8"></rect>
+        <rect x="520" y="30" width="34" height="170" fill="#061226"></rect><rect x="526" y="40" width="8" height="8" fill="#88ddff" opacity="0.9"></rect><rect x="540" y="40" width="8" height="8" fill="#ff88bb" opacity="0.8"></rect><rect x="526" y="56" width="8" height="8" fill="#ffcc55" opacity="0.8"></rect><rect x="540" y="56" width="8" height="8" fill="#88ffaa" opacity="0.7"></rect><rect x="535" y="20" width="4" height="12" fill="#0d2045"></rect><rect x="533" y="18" width="8" height="4" fill="#4488cc" opacity="0.8"></rect>
+        <rect x="700" y="10" width="20" height="190" fill="#050f22"></rect><rect x="704" y="18" width="5" height="6" fill="#88ddff" opacity="0.9"></rect><rect x="713" y="18" width="5" height="6" fill="#ff88bb" opacity="0.8"></rect><rect x="708" y="4" width="4" height="8" fill="#0d2045"></rect><rect x="707" y="2" width="6" height="4" fill="#ff4466" opacity="0.9" id="antBlink"></rect>
+        <rect x="1100" y="70" width="30" height="130" fill="#06122a"></rect><rect x="1106" y="80" width="7" height="8" fill="#ff88bb" opacity="0.9"></rect><rect x="1117" y="80" width="7" height="8" fill="#88ddff" opacity="0.8"></rect>
+        <rect x="1136" y="50" width="20" height="150" fill="#071526"></rect><rect x="1140" y="58" width="5" height="6" fill="#88ddff" opacity="0.9"></rect><rect x="1149" y="58" width="5" height="6" fill="#ffcc55" opacity="0.8"></rect>
+        <rect x="1192" y="60" width="18" height="140" fill="#07152a"></rect><rect x="1196" y="68" width="4" height="5" fill="#ffcc55" opacity="0.8"></rect><rect x="1204" y="68" width="4" height="5" fill="#88ddff" opacity="0.7"></rect>
+      </svg>
+    </div>
+    <div class="water" id="waterLayer">
+      <svg class="city-reflection" viewBox="0 0 1440 130" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="80" y="0" width="28" height="90" fill="#06122a" opacity="0.5"></rect><rect x="86" y="8" width="6" height="8" fill="#ff88bb" opacity="0.4"></rect>
+        <rect x="520" y="0" width="34" height="110" fill="#061226" opacity="0.5"></rect><rect x="526" y="10" width="8" height="8" fill="#88ddff" opacity="0.4"></rect>
+        <rect x="700" y="0" width="20" height="120" fill="#050f22" opacity="0.5"></rect><rect x="704" y="8" width="5" height="6" fill="#88ddff" opacity="0.4"></rect>
+        <rect x="1100" y="0" width="30" height="80" fill="#06122a" opacity="0.5"></rect><rect x="1136" y="0" width="20" height="100" fill="#071526" opacity="0.5"></rect>
+      </svg>
+    </div>
+    <div class="trees">
+      <svg viewBox="0 0 1440 400" preserveAspectRatio="none" style="width:100%;height:100%;" xmlns="http://www.w3.org/2000/svg">
+        <rect x="60" y="240" width="18" height="140" fill="#030b1a"></rect><rect x="0" y="80" width="160" height="30" fill="#041020"></rect><rect x="10" y="60" width="140" height="24" fill="#041020"></rect><rect x="24" y="40" width="112" height="22" fill="#041530"></rect><rect x="36" y="22" width="88" height="20" fill="#041530"></rect><rect x="50" y="8" width="60" height="16" fill="#051835"></rect>
+        <rect x="1362" y="240" width="18" height="140" fill="#030b1a"></rect><rect x="1280" y="80" width="160" height="30" fill="#041020"></rect><rect x="1290" y="60" width="140" height="24" fill="#041020"></rect><rect x="1306" y="42" width="112" height="22" fill="#041530"></rect><rect x="1316" y="24" width="88" height="20" fill="#041530"></rect><rect x="1330" y="10" width="60" height="16" fill="#051835"></rect>
+        <rect x="320" y="300" width="10" height="80" fill="#030b1a"></rect><rect x="298" y="220" width="54" height="84" fill="#041020"></rect><rect x="308" y="204" width="34" height="18" fill="#041530"></rect>
+        <rect x="1100" y="305" width="10" height="75" fill="#030b1a"></rect><rect x="1078" y="228" width="54" height="80" fill="#041020"></rect><rect x="1088" y="212" width="34" height="18" fill="#041530"></rect>
+        <rect x="0" y="360" width="60" height="40" fill="#020912"></rect><rect x="1380" y="360" width="60" height="40" fill="#020912"></rect>
+      </svg>
+    </div>
+    <div class="pixel-dust" id="pixelDust"></div>
+  </div>
+
+  <div class="hearts-bg" id="heartsBg"></div>
+  <div class="scanline"></div>
+  <div class="glow-border"></div>
+
+  <div class="main-area">
+    <div class="center-wrap">
+      <div class="title">select a month<br>to open a memory</div>
+      <div class="nav-row">
+        <button class="nav-btn" id="prevBtn">◀</button>
+        <div class="year-label" id="yearLabel">2022</div>
+        <button class="nav-btn" id="nextBtn">▶</button>
+        <button class="nav-btn" id="musicBtn" style="font-size: 7px; padding: 5px 8px; color: rgb(68, 102, 136); border-color: rgb(26, 58, 106); min-width: 52px;">♪ OFF</button>
+      </div>
+      <div class="calendar">
+        <div class="month-headers" id="monthHeaders"></div>
+        <div class="cal-grid" id="calGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="overlay">
+    <div class="window">
+      <div class="win-header">
+        <span class="win-title" id="winTitle">NOTE</span>
+        <button class="win-close" id="winClose">[X]</button>
+      </div>
+      <div class="win-body">
+        <div class="mem-date" id="memDate"></div>
+        <div class="mem-nav" id="memNav">
+          <button class="mem-nav-btn" id="memPrev">◀ PREV</button>
+          <span class="mem-counter" id="memCounter">1 / 1</span>
+          <button class="mem-nav-btn" id="memNext">NEXT ▶</button>
+        </div>
+        <div class="mem-text" id="memText"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const memories = {
+  "2022-4": [
+    { date: "APRIL 16, 2022", title: "APR '22", text: "my visa got refused and i lost my residency, everything i built fell to the ground.. things were never the same since... something in me died that year" }
+  ],
+  "2022-8": [
+    { date: "AUGUST 2022", title: "AUG '22 — ii", text: "My best friend left. i was jealous and angry, for being left behind. for getting robbed of the life we shouldve had together" }
+  ],
+  "2022-11": [
+    { date: "NOVEMBER 22, 2022", title: "NOV '22", text: "my second niece was born. i was the first to hold her. i knew then — i wanted a child." }
+  ],
+  "2022-12": [
+    { date: "DECEMBER 31, 2022", title: "DEC '22", text: "new year's eve, i had different plans for tonight" }
+  ],
+  "2023-4": [
+    { date: "APRIL 2023", title: "APR '23", text: "my brother got married, i was very happy for him, i love him to death." }
+  ],
+  "2023-7": [
+    { date: "JULY 2023", title: "JUL '23", text: "i'm trying to remember what happened all year, but all i can remember was me, alone in my bed, reminiscing ... never felt that lost in my life... I don't know how time has passed" }
+  ],
+  "2023-8": [
+    { date: "AUGUST 2023", title: "AUG '23 — ii", text: "my ex is in town, he came to visit, i thought he wanted to work things out. we saw each other one last night in august and never since. a little over a year later, I heard he got married. i don't know if i ever loved him." }
+  ],
+  "2023-9": [
+    { date: "SEPTEMBER 2023", title: "SEP '23", text: "maybe things do get better, i got accepted in masters :)" }
+  ],
+  "2023-11": [
+    { date: "NOVEMBER 2023", title: "NOV '23", text: "i met emna, how lucky i am to have met her." }
+  ],
+  "2024-6": [
+    { date: "JUNE 2024", title: "JUN '24", text: "I went through abortion. if maybe things were different, i wouldve kept it" }
+  ],
+  "2024-8": [
+    { date: "AUGUST 2024", title: "AUG '24", text: "i turned 30, my boo was there, she bought me cake. my life without her, is joyless." }
+  ],
+  "2024-11": [
+    { date: "NOVEMBER 2024", title: "NOV '24 — i", text: "I lost someone i never had, sometimes when illusion falls off, the pain is bigger than any pain you've ever lived. i shouldn't cry that much, but i have, sometimes i miss them, sometimes i keep thinking of how things wouldve been if we gave each other a chance." },
+    { date: "NOVEMBER 22, 2024", title: "NOV '24 — ii", text: "grandma died." }
+  ],
+  "2025-2": [
+    { date: "EARLY 2025", title: "FEB '25", text: "mama fell into depression." }
+  ],
+  "2025-6": [
+    { date: "JUNE 2025", title: "JUN '25", text: "I got my masters!" }
+  ],
+  "2025-8": [
+    { date: "AUGUST 2025", title: "AUG '25 — i", text: "my brother lost his baby.... what an awful day" },
+    { date: "AUGUST 2025", title: "AUG '25 — ii", text: "mama had surgery." }
+  ],
+  "2025-9": [
+    { date: "SEPTEMBER 2025", title: "SEP '25", text: "i was admitted to my second master's <3" }
+  ],
+  "2025-10": [
+    { date: "OCTOBER 2025", title: "OCT '25", text: "i was at the airport in paris, it was about 8 pm, i was waiting to board and i burst into tears... in a place that felt so distant, but so familiar" }
+  ],
+  "2026-3": [
+    { date: "MARCH 2026", title: "MAR '26", text: "i can't recognize my sister anymore. tired, and frustrated." }
+  ]
+};
+
+const MONTHS=["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+let vYear=2022,audioCtx=null,typingTimer=null,musicPlaying=false,schedulerTimer=null,nextNoteTime=0,beatIndex=0;
+
+// stars setup
+const sl=document.getElementById('starsLayer');
+for(let i=0;i<80;i++){
+  const s=document.createElement('div');
+  s.className='star';
+  const sz=Math.random()<0.3?4:Math.random()<0.6?2:3;
+  s.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*100}%;top:${Math.random()*65}%;animation-duration:${(2+Math.random()*4).toFixed(2)}s;animation-delay:${(Math.random()*5).toFixed(2)}s;`;
+  sl.appendChild(s);
+}
+
+// falling snow
+for(let i=0;i<45;i++){
+  const sn=document.createElement('div');
+  sn.style.cssText=`position:absolute;background:#ffffff;pointer-events:none;z-index:1;`;
+  const sz=Math.random()<0.4?2:3;
+  sn.style.width=`${sz}px`;sn.style.height=`${sz}px`;
+  sn.style.left=`${Math.random()*100}%`;sn.style.top=`-${Math.random()*20}px`;
+  sn.style.opacity=(0.4+Math.random()*0.5).toFixed(2);
+  sn.style.animation=`snowFall ${(5+Math.random()*6).toFixed(2)}s linear infinite`;
+  sn.style.animationDelay=`${(Math.random()*10).toFixed(2)}s`;
+  sl.appendChild(sn);
+}
+
+// organic shimmers and pixel dust
+const de=document.getElementById('pixelDust');
+for(let i=0;i<18;i++){
+  const d=document.createElement('div');
+  d.className='dust';
+  d.style.cssText=`left:${Math.random()*100}%;bottom:${20+Math.random()*30}%;animation-duration:${(5+Math.random()*8).toFixed(2)}s;animation-delay:${(Math.random()*8).toFixed(2)}s;`;
+  de.appendChild(d);
+}
+
+const we=document.getElementById('waterLayer');
+for(let i=0;i<10;i++){
+  const sh=document.createElement('div');
+  sh.className='shimmer';
+  sh.style.cssText=`top:${10+Math.random()*80}%;left:${Math.random()*20}%;width:${30+Math.random()*40}%;animation-duration:${(2+Math.random()*3).toFixed(2)}s;animation-delay:${(Math.random()*4).toFixed(2)}s;`;
+  we.appendChild(sh);
+}
+
+const ant=document.getElementById('antBlink');
+if(ant) setInterval(()=>{ant.style.opacity=ant.style.opacity==='0'?'0.9':'0';},1200);
+
+// hearts animated mesh
+const hbg=document.getElementById('heartsBg');
+[[4,7],[13,72],[22,38],[35,14],[48,85],[60,22],[71,58],[83,10],[91,78],[9,48],[28,90],[44,6],[54,42],[68,82],[79,28]].forEach(([lp,tp])=>{
+  const h=document.createElement('div');
+  h.className='fh';
+  h.style.left=lp+'%';h.style.top=tp+'%';
+  h.style.fontSize=(9+Math.random()*10)+'px';
+  h.style.animationDuration=(2.2+Math.random()*2).toFixed(2)+'s';
+  h.style.animationDelay=(Math.random()*2.5).toFixed(2)+'s';
+  h.style.opacity='0.18';h.textContent='💔';
+  let broken=true;
+  function cycle(){
+    broken=!broken;
+    h.textContent=broken?'💔':'❤️';
+    setTimeout(cycle,3500+Math.random()*3500);
+  }
+  setTimeout(cycle,2000+Math.random()*4000);
+  hbg.appendChild(h);
+});
+
+// calendar assembly
+function buildCal(){
+  document.getElementById('yearLabel').textContent=vYear;
+  const headers=document.getElementById('monthHeaders'),grid=document.getElementById('calGrid');
+  headers.innerHTML='';grid.innerHTML='';
+  
+  MONTHS.forEach(m=>{
+    const h=document.createElement('div');
+    h.className='mh';
+    h.textContent=m;
+    headers.appendChild(h);
+  });
+  
+  MONTHS.forEach((m,idx)=>{
+    const key=`${vYear}-${idx+1}`,mems=memories[key];
+    const cell=document.createElement('div');
+    cell.className='month-cell';
+    
+    if(mems){
+      const isMulti=mems.length>1;
+      cell.classList.add(isMulti?'has-multi':'has-mem');
+      if(isMulti){
+        const dots=document.createElement('div');
+        dots.className='multi-dots';
+        mems.forEach(()=>{
+          const d=document.createElement('div');
+          d.className='multi-dot';
+          d.textContent='💔';
+          dots.appendChild(d);
+        });
+        cell.appendChild(dots);
+      } else {
+        const d=document.createElement('div');
+        d.className='hdot';
+        d.textContent='💔';
+        cell.appendChild(d);
+      }
+      const mn=document.createElement('div');
+      mn.className='month-name';
+      mn.textContent=m;
+      cell.appendChild(mn);
+      cell.addEventListener('click',()=>openMem(key));
+    } else {
+      const mn=document.createElement('div');
+      mn.className='month-name';
+      mn.textContent=m;
+      cell.appendChild(mn);
+    }
+    grid.appendChild(cell);
+  });
+}
+
+let currentMemIdx=0,currentMemKey=null;
+
+function openMem(key){
+  playNostalgic();
+  clearTimeout(typingTimer);
+  currentMemKey=key;
+  currentMemIdx=0;
+  document.getElementById('memDate').style.display='block';
+  const textEl=document.getElementById('memText');
+  textEl.style.fontFamily="'Courier New',monospace";
+  textEl.style.fontSize='10px';
+  textEl.style.lineHeight='2.2';
+  showMemAtIdx(0);
+  document.getElementById('overlay').classList.add('open');
+}
+
+function showMemAtIdx(idx){
+  const mems=memories[currentMemKey],mem=mems[idx];
+  document.getElementById('winTitle').textContent=mem.title;
+  document.getElementById('memDate').textContent=mem.date;
+  const nav=document.getElementById('memNav');
+  
+  if(mems.length>1){
+    nav.style.display='flex';
+    document.getElementById('memCounter').textContent=`${idx+1} / ${mems.length}`;
+    document.getElementById('memPrev').disabled=idx===0;
+    document.getElementById('memNext').disabled=idx===mems.length-1;
+  } else {
+    nav.style.display='none';
+  }
+  
+  const textEl=document.getElementById('memText');
+  textEl.innerHTML='<span class="cursor"></span>';
+  clearTimeout(typingTimer);
+  
+  let i=0;
+  const text=mem.text;
+  
+  function type(){
+    if(i<text.length){
+      const ch=text.charAt(i);
+      textEl.innerHTML=text.slice(0,i+1)+'<span class="cursor"></span>';
+      if(ch.match(/[a-zA-Z0-9]/)) playType();
+      i++;
+      typingTimer=setTimeout(type,ch==='.'?320:ch===','?190:ch===' '?42:56);
+    } else {
+      textEl.innerHTML=text;
+    }
+  }
+  type();
+}
+
+document.getElementById('memPrev').addEventListener('click',()=>{
+  if(currentMemIdx>0){
+    currentMemIdx--;
+    showMemAtIdx(currentMemIdx);
+  }
+});
+
+document.getElementById('memNext').addEventListener('click',()=>{
+  const mems=memories[currentMemKey];
+  if(currentMemIdx<mems.length-1){
+    currentMemIdx++;
+    showMemAtIdx(currentMemIdx);
+  }
+});
+
+document.getElementById('winClose').addEventListener('click',()=>{
+  clearTimeout(typingTimer);
+  document.getElementById('overlay').classList.remove('open');
+});
+
+document.getElementById('overlay').addEventListener('click',function(e){
+  if(e.target===this){
+    clearTimeout(typingTimer);
+    this.classList.remove('open');
+  }
+});
+
+document.getElementById('prevBtn').addEventListener('click',()=>{
+  playPageTurn();
+  vYear--;
+  buildCal();
+});
+
+document.getElementById('nextBtn').addEventListener('click',()=>{
+  playPageTurn();
+  vYear++;
+  buildCal();
+});
+
+// Sound engine
+function initAudio(){
+  if(!audioCtx) audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+}
+
+function playPageTurn(){
+  initAudio();
+  const now=audioCtx.currentTime;
+  [880,698,523].forEach((f,i)=>{
+    const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.type='sine';o.frequency.value=f;
+    g.gain.setValueAtTime(0,now+i*0.07);
+    g.gain.linearRampToValueAtTime(0.09,now+i*0.07+0.03);
+    g.gain.exponentialRampToValueAtTime(0.0001,now+i*0.07+0.18);
+    o.connect(g);g.connect(audioCtx.destination);
+    o.start(now+i*0.07);o.stop(now+i*0.07+0.2);
+  });
+}
+
+function playNostalgic(){
+  initAudio();
+  const now=audioCtx.currentTime;
+  [523.25,659.25,783.99,1046.5,783.99,659.25,523.25].forEach((f,i)=>{
+    const t=now+i*0.18;
+    const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.type='sine';o.frequency.value=f;
+    g.gain.setValueAtTime(0,t);
+    g.gain.linearRampToValueAtTime(0.13,t+0.04);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+0.38);
+    o.connect(g);g.connect(audioCtx.destination);
+    o.start(t);o.stop(t+0.42);
+    
+    const o2=audioCtx.createOscillator(),g2=audioCtx.createGain();
+    o2.type='triangle';o2.frequency.value=f/2;
+    g2.gain.setValueAtTime(0,t);
+    g2.gain.linearRampToValueAtTime(0.05,t+0.04);
+    g2.gain.exponentialRampToValueAtTime(0.0001,t+0.5);
+    o2.connect(g2);g2.connect(audioCtx.destination);
+    o2.start(t);o2.stop(t+0.55);
+  });
+}
+
+function playType(){
+  initAudio();
+  const now=audioCtx.currentTime;
+  const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+  o.type='square';o.frequency.value=100+Math.random()*25;
+  g.gain.setValueAtTime(0.04,now);
+  g.gain.exponentialRampToValueAtTime(0.0001,now+0.028);
+  o.connect(g);g.connect(audioCtx.destination);
+  o.start(now);o.stop(now+0.03);
+}
+
+// Background music engine
+let musicCtx=null;
+const N={Bb2:116.54,F2:87.31,Db2:69.30,Ab2:103.83,Bb3:233.08,C4:261.63,Db4:277.18,Eb4:311.13,F4:349.23,Gb4:369.99,Ab4:415.30,Bb4:466.16,F3:174.61,Db3:138.59,Eb3:155.56,Ab3:207.65};
+const MELODY=[N.Bb4,null,null,null,N.Ab4,null,N.Gb4,null,null,null,N.F4,null,null,N.Eb4,null,null,N.Db4,null,null,null,N.Eb4,null,N.F4,null,null,N.Db4,null,null,null,null,N.Bb3,null];
+const BASS_CHORDS=[[N.Bb2,N.Db3,N.F3],[N.Db2,N.Ab2,N.Db3],[N.Gb4/4,N.Bb3,N.Db4],[N.F2,N.Ab2,N.C4]];
+const STEP_TIME=0.48,LOOKAHEAD=0.15,SCHEDULE_INTERVAL=100;
+
+function initMusic(){
+  if(!musicCtx){
+    musicCtx=new(window.AudioContext||window.webkitAudioContext)();
+    const master=musicCtx.createGain();
+    master.gain.value=0.18;
+    master.connect(musicCtx.destination);
+    musicCtx._master=master;
+    
+    const convolver=musicCtx.createConvolver();
+    const rate=musicCtx.sampleRate;
+    const len=rate*3.5;
+    const buf=musicCtx.createBuffer(2,len,rate);
+    for(let c=0;c<2;c++){
+      const d=buf.getChannelData(c);
+      for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,1.6);
+    }
+    convolver.buffer=buf;
+    const reverbGain=musicCtx.createGain();
+    reverbGain.gain.value=0.55;
+    convolver.connect(reverbGain);
+    reverbGain.connect(master);
+    musicCtx._reverb=convolver;
+    
+    const bufLen=musicCtx.sampleRate*2;
+    const noiseBuf=musicCtx.createBuffer(1,bufLen,musicCtx.sampleRate);
+    const nd=noiseBuf.getChannelData(0);
+    for(let i=0;i<bufLen;i++) nd[i]=(Math.random()*2-1)*0.012;
+    const ns=musicCtx.createBufferSource();
+    ns.buffer=noiseBuf;
+    ns.loop=true;
+    
+    const nf=musicCtx.createBiquadFilter();
+    nf.type='bandpass';nf.frequency.value=3200;nf.Q.value=0.4;
+    const ng=musicCtx.createGain();
+    ng.gain.value=0.55;
+    ns.connect(nf);nf.connect(ng);ng.connect(master);
+    ns.start();
+    musicCtx._noiseNode=ns;
+  }
+}
+
+function playMelodyNote(freq,time,duration){
+  if(!freq)return;
+  const ctx=musicCtx;
+  const o1=ctx.createOscillator();o1.type='triangle';o1.frequency.value=freq;o1.detune.value=-14+Math.random()*6;
+  const o2=ctx.createOscillator();o2.type='square';o2.frequency.value=freq;o2.detune.value=6;
+  const g1=ctx.createGain();g1.gain.value=0.7;
+  const g2=ctx.createGain();g2.gain.value=0.12;
+  const env=ctx.createGain();
+  env.gain.setValueAtTime(0,time);
+  env.gain.linearRampToValueAtTime(0.45,time+0.06);
+  env.gain.setValueAtTime(0.32,time+duration*0.35);
+  env.gain.exponentialRampToValueAtTime(0.0001,time+duration*1.4);
+  const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;lp.Q.value=1.2;
+  o1.connect(g1);o2.connect(g2);g1.connect(lp);g2.connect(lp);lp.connect(env);
+  env.connect(ctx._master);env.connect(ctx._reverb);
+  o1.start(time);o1.stop(time+duration*1.5+0.2);
+  o2.start(time);o2.stop(time+duration*1.5+0.2);
+}
+
+function playBassNote(freq,time,duration){
+  const ctx=musicCtx;
+  const osc=ctx.createOscillator();osc.type='sine';osc.frequency.value=freq;
+  const env=ctx.createGain();
+  env.gain.setValueAtTime(0,time);
+  env.gain.linearRampToValueAtTime(0.5,time+0.08);
+  env.gain.exponentialRampToValueAtTime(0.0001,time+duration*2.2);
+  const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=350;
+  osc.connect(lp);lp.connect(env);env.connect(ctx._master);env.connect(ctx._reverb);
+  osc.start(time);osc.stop(time+duration*2.5);
+}
+
+function scheduleNote(){
+  while(nextNoteTime<musicCtx.currentTime+LOOKAHEAD){
+    const step=beatIndex%32;
+    const chordBlock=Math.floor(beatIndex/8)%4;
+    playMelodyNote(MELODY[step],nextNoteTime,STEP_TIME*0.72);
+    if(step%8===0){
+      const chord=BASS_CHORDS[chordBlock];
+      playBassNote(chord[0],nextNoteTime,STEP_TIME*3.5);
+      playBassNote(chord[1]*0.5,nextNoteTime+STEP_TIME*0.5,STEP_TIME*3);
+    }
+    nextNoteTime+=STEP_TIME;
+    beatIndex++;
+  }
+}
+
+function startMusic(){
+  initMusic();
+  if(musicCtx.state==='suspended') musicCtx.resume();
+  nextNoteTime=musicCtx.currentTime+0.1;
+  beatIndex=0;
+  scheduleNote();
+  schedulerTimer=setInterval(scheduleNote,SCHEDULE_INTERVAL);
+  musicPlaying=true;
+  updateMusicBtn();
+}
+
+function stopMusic(){
+  clearInterval(schedulerTimer);
+  schedulerTimer=null;
+  if(musicCtx&&musicCtx._noiseNode){
+    try{musicCtx._noiseNode.stop();}catch(e){}
+    musicCtx._noiseNode=null;
+    musicCtx=null;
+  }
+  musicPlaying=false;
+  updateMusicBtn();
+}
+
+function updateMusicBtn(){
+  const btn=document.getElementById('musicBtn');
+  if(!btn)return;
+  btn.textContent=musicPlaying?'♪ ON':'♪ OFF';
+  btn.style.color=musicPlaying?'#ff99cc':'#446688';
+  btn.style.borderColor=musicPlaying?'#ff44aa':'#1a3a6a';
+}
+
+document.getElementById('musicBtn').addEventListener('click',()=>{
+  if(musicPlaying) stopMusic();
+  else startMusic();
+});
+
+buildCal();
+</script>
+</body>
+</html>
